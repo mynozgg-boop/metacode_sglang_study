@@ -1,0 +1,8 @@
+{
+  "prompt_tokens": 2000,
+  "cached_tokens": 0,
+  "completion_tokens": 200,
+  "ttft_ms": 58.32,
+  "itl_ms_median": 4.44,
+  "e2e_ms": 941.64
+}
