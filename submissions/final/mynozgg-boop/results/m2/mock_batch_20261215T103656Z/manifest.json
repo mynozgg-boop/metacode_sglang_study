@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "created_utc": "2026-12-15T10:37:06.245321+00:00",
+  "mode": "mock",
+  "track": "batch",
+  "profiles": [
+    "pilot"
+  ],
+  "seeds": [
+    11
+  ],
+  "config_names": [
+    "baseline"
+  ],
+  "settings": {
+    "baseline": [
+      "--revision",
+      "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "--cuda-graph-max-bs-decode",
+      "32",
+      "--max-running-requests",
+      "8"
+    ]
+  },
+  "order": "grouped",
+  "python": "3.12.16",
+  "command": [
+    "run.py",
+    "batch",
+    "--configs",
+    "baseline",
+    "--profiles",
+    "pilot",
+    "--seeds",
+    "11",
+    "--mock-url",
+    "http://127.0.0.1:30000",
+    "--out",
+    "results/final/mock_batch_20261215T103656Z"
+  ],
+  "commit": "3a215f41cebe6ff03a9d73aa0e70eb1809b09d19"
+}

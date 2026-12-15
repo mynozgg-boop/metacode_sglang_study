@@ -147,3 +147,41 @@ AI: 개념 설명, 계산, 명령어 및 문서 초안.
 - M1에는 실측 기반 결정 방식을 기록했으며,
   구체적인 20% 여유율은 M2에서 결정했다.
 - 현재까지 후보 실험은 실행하지 않았다.
+
+### M2 Trace 분석
+
+#### Running limit
+- Standard: Decode 로그 38/38회에서 running=8.
+- Stress: Decode 로그 51/60회에서 running=8.
+- 두 profile 모두 최대 queue=24.
+- KV Cache 최대 사용률은 각각 4%, 5%.
+- Retract 및 cache hit은 모두 0.
+- KV 용량보다 running limit이 주요 제약일 가능성이 높다.
+- 로그 관측 비율은 실제 시간 비율과 구분한다.
+
+#### Continuous Batching
+- Prefill 횟수: Standard 13회, Stress 19회.
+- 평균 prefill 요청 수: 7.385개, 5.053개.
+- Stress에서 running=3인 상태로 신규 4개를 prefill했다.
+- 기존 요청 완료를 기다리지 않고 빈 슬롯을 채운다.
+- 고정 물결 모델과 실측의 차이를 설명할 수 있는 근거다.
+
+#### Tail Effect
+- Stress의 마지막 완료 요청은 idx=92, 출력 384토큰이다.
+- 직전 완료 시각: 13.543초.
+- 마지막 완료 시각: 14.095초.
+- 마지막 단독 요청 구간: 약 0.552초.
+- 전체 wall_s의 약 3.9%에 해당한다.
+- 서버 로그에서도 running=1, queue=0을 확인했다.
+- 마지막 구간 decode 처리량은 약 230.59 tok/s였다.
+
+#### 요청별 평균 시간 (초)
+| Metric | Standard | Stress |
+|---|---:|---:|
+| Client start wait | 3.248 | 3.374 |
+| TTFT | 2.679 | 2.879 |
+| HTTP E2E | 3.577 | 3.938 |
+| Job finish | 6.825 | 7.312 |
+
+TTFT는 서버 대기를 포함하므로 순수 prefill 시간이 아니다.
+Job finish는 클라이언트 대기까지 포함한다.
