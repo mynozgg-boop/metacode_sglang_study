@@ -1,0 +1,121 @@
+# 최종 프로젝트 Milestones - 안민호
+
+## M1 - 사전 가설 (2026-12-15)
+
+- 배정 seed: 2027
+- 트랙: batch
+- GitHub ID: mynozgg-boop
+- GPU: RTX 4090
+- SGLang: 0.5.23
+- commit: 380edae
+
+### Workload
+
+- 요청 96개, worker 32개
+- 입력 512 token
+- Standard: 출력 128 token
+- Stress: 72개 출력 128, 24개 출력 384
+- 총 입력: 49152 token
+- Standard 총 출력: 12288 token
+- Stress 총 출력: 18432 token
+
+### 독립 가설
+
+- 동시 실행 요청이 많을수록 처리량이 증가할 것으로 예상한다.
+- 모델 가중치 공유 효과를 기대한다.
+- KV Cache 읽기량 증가로 처리량 증가폭은 줄어들 수 있다.
+- 자기 후보는 mine_cap28로 결정했다.
+- baseline의 running limit 8을 28로 변경한다.
+- CUDA Graph 상한 32는 유지한다.
+- worker가 32개이므로 cap33 이상은 우선 제외한다.
+- CUDA Graph 최적화는 본 실험 이후 검토한다.
+
+### KV Cache 용량
+
+- S04 KV pool: 149012 token
+- 이번 one_batch KV pool: 121369 token
+- Standard 최대: 32 * (512 + 128) = 20480 token
+- 긴 요청 32개 가정: 32 * 896 = 28672 token
+- Pool 대비 최대 예상 비율: 약 23.6%
+
+저장 공간 부족 가능성은 낮다고 예상한다.
+다만 메모리 대역폭 병목 가능성은 남아 있다.
+
+### S02 실측 근거
+
+- concurrency 8: 1346.03 output tok/s
+- concurrency 32: 3420.08 output tok/s
+- 동시성 4배 증가, 처리량 2.54배 증가
+- 입력 2000 token, TTFT 58.32ms
+- TTFT 기반 입력 처리율 약 34294 tok/s
+- 순수 prefill 속도가 아니므로 참고값으로 사용
+
+### one_batch 실측
+
+run_id: base_20261215T095949Z
+
+입력 512, 출력 64, CUDA Graph ON
+
+| Batch | Prefill ms | Decode ms | Decode tok/s |
+|---:|---:|---:|---:|
+| 8 | 83.73 | 5.902 | 1355.5 |
+| 16 | 256.09 | 6.514 | 2456.4 |
+| 28 | 304.92 | 7.455 | 3755.7 |
+| 32 | 335.51 | 7.671 | 4171.8 |
+
+Batch 8 대비 28의 step 시간은 26.3% 증가했다.
+Decode 처리량은 2.77배 증가했다.
+처음 예상했던 3.5배보다는 낮았다.
+
+### 수치 예측
+
+고정 물결 모델을 사용한다.
+물결 시간 = prefill + 127 * decode step 시간
+cap28의 마지막 batch12는 선형 보간한다.
+
+| Config | 물결 수 | Standard wall_s |
+|---|---:|---:|
+| baseline | 12 | 10.00초 |
+| cap16 | 6 | 6.50초 |
+| mine_cap28 | 4 | 4.71초 |
+| cap32 | 3 | 3.93초 |
+
+cap28의 예상 처리량은 약 2607 tok/s이다.
+baseline 대비 약 112% 증가를 예상한다.
+
+### Stress 예측
+
+긴 요청을 포함한 물결은 decode 256 step을 추가한다.
+
+| Config | 최선(초) | 최악(초) |
+|---|---:|---:|
+| baseline | 14.53 | 28.13 |
+| cap16 | 9.83 | 16.50 |
+| mine_cap28 | 6.62 | 11.71 |
+| cap32 | 5.89 | 9.82 |
+
+고정 물결 모델의 순서별 예측이다.
+Continuous Batching, HTTP 비용, KV 증가에 따른
+step 시간 변화는 반영하지 않았다.
+
+### 실험 계획
+
+- 목표: output_tok_per_s 최대화
+- 제약: wall_s deadline
+- 탐색 seed: 11
+- 확인 seed: 22,33,44
+- 실행 순서: paired
+- Deadline은 M2 baseline 실측 후 확정한다.
+- 후보 실행 전에 deadline을 커밋한다.
+- GPU 예산: $4
+- 시간당 단가: $0.90
+- 모든 run_id, 실패 결과, 반복 결과를 보존한다.
+
+### AI 활용
+
+AI: 개념 설명, 계산, 명령어 및 문서 초안.
+본인: 가설 수립, cap28 선택, 실험 실행 및 확인.
+
+## M2 - Baseline 검증
+
+미실행.
