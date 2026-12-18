@@ -1,0 +1,65 @@
+[2026-12-16 13:09:57] Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[2026-12-16 13:09:58 TP0] Init parallel begin.
+[2026-12-16 13:09:58 TP0] Init parallel ends. elapsed=0.12 s
+[2026-12-16 13:09:58 TP0] Memory baseline taken. mem usage=0.00 GB
+[2026-12-16 13:09:59 TP0] Load weight begin. avail mem=23.05 GB
+[2026-12-16 13:09:59 TP0] Found local HF snapshot for Qwen/Qwen3-1.7B at /root/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e; skipping download.
+Multi-thread loading shards:   0% Completed | 0/2 [00:00<?, ?it/s]Multi-thread loading shards:  50% Completed | 1/2 [00:00<00:00,  1.17it/s][2026-12-16 13:10:00 TP0] Parameter lm_head.weight not found in params_dict
+Multi-thread loading shards: 100% Completed | 2/2 [00:00<00:00,  2.17it/s]
+[2026-12-16 13:10:00 TP0] Load weight end. elapsed=1.17 s, type=Qwen3ForCausalLM, avail mem=19.77 GB, mem usage=3.28 GB.
+[2026-12-16 13:10:00 TP0] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 122017, K size: 6.52 GB, V size: 6.52 GB
+[2026-12-16 13:10:00 TP0] Memory pool end. avail mem=6.38 GB
+[2026-12-16 13:10:00 TP0] Capture target prefill CUDA graph begin. backend=breakable, num_tokens=[4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240, 256, 288, 320, 352, 384, 416, 448, 480, 512, 576, 640, 704, 768, 832, 896, 960, 1024, 1280, 1536, 1792, 2048, 2304, 2560, 2816, 3072, 3328, 3584, 3840, 4096], avail mem=5.81 GB
+  0%|          | 0/50 [00:00<?, ?it/s]Capturing prefill shape (num_tokens=4096 avail_mem=5.81 GB):   0%|          | 0/50 [00:00<?, ?it/s]Capturing prefill shape (num_tokens=4096 avail_mem=5.81 GB):   2%|▏         | 1/50 [00:00<00:39,  1.23it/s]Capturing prefill shape (num_tokens=3840 avail_mem=5.29 GB):   2%|▏         | 1/50 [00:00<00:39,  1.23it/s]Capturing prefill shape (num_tokens=3840 avail_mem=5.29 GB):   4%|▍         | 2/50 [00:01<00:24,  1.97it/s]Capturing prefill shape (num_tokens=3584 avail_mem=5.24 GB):   4%|▍         | 2/50 [00:01<00:24,  1.97it/s]Capturing prefill shape (num_tokens=3584 avail_mem=5.24 GB):   6%|▌         | 3/50 [00:01<00:15,  3.09it/s]Capturing prefill shape (num_tokens=3328 avail_mem=5.24 GB):   6%|▌         | 3/50 [00:01<00:15,  3.09it/s]Capturing prefill shape (num_tokens=3328 avail_mem=5.24 GB):   8%|▊         | 4/50 [00:01<00:12,  3.78it/s]Capturing prefill shape (num_tokens=3072 avail_mem=5.23 GB):   8%|▊         | 4/50 [00:01<00:12,  3.78it/s]Capturing prefill shape (num_tokens=3072 avail_mem=5.23 GB):  10%|█         | 5/50 [00:01<00:11,  4.01it/s]Capturing prefill shape (num_tokens=2816 avail_mem=5.23 GB):  10%|█         | 5/50 [00:01<00:11,  4.01it/s]Capturing prefill shape (num_tokens=2560 avail_mem=5.23 GB):  10%|█         | 5/50 [00:01<00:11,  4.01it/s]Capturing prefill shape (num_tokens=2560 avail_mem=5.23 GB):  14%|█▍        | 7/50 [00:01<00:08,  5.27it/s]Capturing prefill shape (num_tokens=2304 avail_mem=5.22 GB):  14%|█▍        | 7/50 [00:01<00:08,  5.27it/s]Capturing prefill shape (num_tokens=2048 avail_mem=5.22 GB):  14%|█▍        | 7/50 [00:01<00:08,  5.27it/s]Capturing prefill shape (num_tokens=2048 avail_mem=5.22 GB):  18%|█▊        | 9/50 [00:02<00:06,  6.49it/s]Capturing prefill shape (num_tokens=1792 avail_mem=5.21 GB):  18%|█▊        | 9/50 [00:02<00:06,  6.49it/s]Capturing prefill shape (num_tokens=1536 avail_mem=5.21 GB):  18%|█▊        | 9/50 [00:02<00:06,  6.49it/s]Capturing prefill shape (num_tokens=1536 avail_mem=5.21 GB):  22%|██▏       | 11/50 [00:02<00:04,  7.97it/s]Capturing prefill shape (num_tokens=1280 avail_mem=5.20 GB):  22%|██▏       | 11/50 [00:02<00:04,  7.97it/s]Capturing prefill shape (num_tokens=1024 avail_mem=5.20 GB):  22%|██▏       | 11/50 [00:02<00:04,  7.97it/s]Capturing prefill shape (num_tokens=1024 avail_mem=5.20 GB):  26%|██▌       | 13/50 [00:02<00:03,  9.99it/s]Capturing prefill shape (num_tokens=960 avail_mem=5.20 GB):  26%|██▌       | 13/50 [00:02<00:03,  9.99it/s] Capturing prefill shape (num_tokens=896 avail_mem=5.19 GB):  26%|██▌       | 13/50 [00:02<00:03,  9.99it/s]Capturing prefill shape (num_tokens=896 avail_mem=5.19 GB):  30%|███       | 15/50 [00:02<00:02, 11.92it/s]Capturing prefill shape (num_tokens=832 avail_mem=5.19 GB):  30%|███       | 15/50 [00:02<00:02, 11.92it/s]Capturing prefill shape (num_tokens=768 avail_mem=5.18 GB):  30%|███       | 15/50 [00:02<00:02, 11.92it/s]Capturing prefill shape (num_tokens=704 avail_mem=5.18 GB):  30%|███       | 15/50 [00:02<00:02, 11.92it/s]Capturing prefill shape (num_tokens=704 avail_mem=5.18 GB):  36%|███▌      | 18/50 [00:02<00:02, 14.79it/s]Capturing prefill shape (num_tokens=640 avail_mem=5.17 GB):  36%|███▌      | 18/50 [00:02<00:02, 14.79it/s]Capturing prefill shape (num_tokens=576 avail_mem=5.17 GB):  36%|███▌      | 18/50 [00:02<00:02, 14.79it/s]Capturing prefill shape (num_tokens=512 avail_mem=5.16 GB):  36%|███▌      | 18/50 [00:02<00:02, 14.79it/s]Capturing prefill shape (num_tokens=512 avail_mem=5.16 GB):  42%|████▏     | 21/50 [00:02<00:01, 17.93it/s]Capturing prefill shape (num_tokens=480 avail_mem=5.16 GB):  42%|████▏     | 21/50 [00:02<00:01, 17.93it/s]Capturing prefill shape (num_tokens=448 avail_mem=5.15 GB):  42%|████▏     | 21/50 [00:02<00:01, 17.93it/s]Capturing prefill shape (num_tokens=416 avail_mem=5.15 GB):  42%|████▏     | 21/50 [00:02<00:01, 17.93it/s]Capturing prefill shape (num_tokens=416 avail_mem=5.15 GB):  48%|████▊     | 24/50 [00:02<00:01, 20.82it/s]Capturing prefill shape (num_tokens=384 avail_mem=5.15 GB):  48%|████▊     | 24/50 [00:02<00:01, 20.82it/s]Capturing prefill shape (num_tokens=352 avail_mem=5.14 GB):  48%|████▊     | 24/50 [00:02<00:01, 20.82it/s]Capturing prefill shape (num_tokens=320 avail_mem=5.14 GB):  48%|████▊     | 24/50 [00:02<00:01, 20.82it/s]Capturing prefill shape (num_tokens=288 avail_mem=5.13 GB):  48%|████▊     | 24/50 [00:02<00:01, 20.82it/s]Capturing prefill shape (num_tokens=288 avail_mem=5.13 GB):  56%|█████▌    | 28/50 [00:02<00:00, 23.51it/s]Capturing prefill shape (num_tokens=256 avail_mem=5.13 GB):  56%|█████▌    | 28/50 [00:02<00:00, 23.51it/s]Capturing prefill shape (num_tokens=240 avail_mem=5.11 GB):  56%|█████▌    | 28/50 [00:02<00:00, 23.51it/s]Capturing prefill shape (num_tokens=224 avail_mem=5.11 GB):  56%|█████▌    | 28/50 [00:02<00:00, 23.51it/s]Capturing prefill shape (num_tokens=208 avail_mem=5.10 GB):  56%|█████▌    | 28/50 [00:03<00:00, 23.51it/s]Capturing prefill shape (num_tokens=208 avail_mem=5.10 GB):  64%|██████▍   | 32/50 [00:03<00:00, 26.30it/s]Capturing prefill shape (num_tokens=192 avail_mem=5.10 GB):  64%|██████▍   | 32/50 [00:03<00:00, 26.30it/s]Capturing prefill shape (num_tokens=176 avail_mem=5.09 GB):  64%|██████▍   | 32/50 [00:03<00:00, 26.30it/s]Capturing prefill shape (num_tokens=160 avail_mem=5.09 GB):  64%|██████▍   | 32/50 [00:03<00:00, 26.30it/s]Capturing prefill shape (num_tokens=144 avail_mem=5.09 GB):  64%|██████▍   | 32/50 [00:03<00:00, 26.30it/s]Capturing prefill shape (num_tokens=144 avail_mem=5.09 GB):  72%|███████▏  | 36/50 [00:03<00:00, 28.12it/s]Capturing prefill shape (num_tokens=128 avail_mem=5.08 GB):  72%|███████▏  | 36/50 [00:03<00:00, 28.12it/s]Capturing prefill shape (num_tokens=112 avail_mem=5.08 GB):  72%|███████▏  | 36/50 [00:03<00:00, 28.12it/s]Capturing prefill shape (num_tokens=96 avail_mem=5.07 GB):  72%|███████▏  | 36/50 [00:03<00:00, 28.12it/s] Capturing prefill shape (num_tokens=80 avail_mem=5.07 GB):  72%|███████▏  | 36/50 [00:03<00:00, 28.12it/s]Capturing prefill shape (num_tokens=80 avail_mem=5.07 GB):  80%|████████  | 40/50 [00:03<00:00, 29.51it/s]Capturing prefill shape (num_tokens=64 avail_mem=5.06 GB):  80%|████████  | 40/50 [00:03<00:00, 29.51it/s]Capturing prefill shape (num_tokens=48 avail_mem=5.06 GB):  80%|████████  | 40/50 [00:03<00:00, 29.51it/s]Capturing prefill shape (num_tokens=32 avail_mem=5.05 GB):  80%|████████  | 40/50 [00:03<00:00, 29.51it/s]Capturing prefill shape (num_tokens=28 avail_mem=5.05 GB):  80%|████████  | 40/50 [00:03<00:00, 29.51it/s]Capturing prefill shape (num_tokens=28 avail_mem=5.05 GB):  88%|████████▊ | 44/50 [00:03<00:00, 30.50it/s]Capturing prefill shape (num_tokens=24 avail_mem=5.04 GB):  88%|████████▊ | 44/50 [00:03<00:00, 30.50it/s]Capturing prefill shape (num_tokens=20 avail_mem=5.04 GB):  88%|████████▊ | 44/50 [00:03<00:00, 30.50it/s]Capturing prefill shape (num_tokens=16 avail_mem=5.03 GB):  88%|████████▊ | 44/50 [00:03<00:00, 30.50it/s]Capturing prefill shape (num_tokens=12 avail_mem=5.03 GB):  88%|████████▊ | 44/50 [00:03<00:00, 30.50it/s]Capturing prefill shape (num_tokens=12 avail_mem=5.03 GB):  96%|█████████▌| 48/50 [00:03<00:00, 29.03it/s]Capturing prefill shape (num_tokens=8 avail_mem=5.03 GB):  96%|█████████▌| 48/50 [00:03<00:00, 29.03it/s] Capturing prefill shape (num_tokens=4 avail_mem=5.02 GB):  96%|█████████▌| 48/50 [00:03<00:00, 29.03it/s]Capturing prefill shape (num_tokens=4 avail_mem=5.02 GB): 100%|██████████| 50/50 [00:03<00:00, 13.79it/s]
+[2026-12-16 13:10:05 TP0] Capture target prefill CUDA graph end. elapsed=4.31 s, mem usage=0.51 GB, avail mem=5.30 GB.
+max_total_num_tokens=122017
+Warmup ...
+Prefill. latency: 0.02641 s, throughput:  19388.97 token/s
+Decode 0. Batch size: 1, latency: 0.01519 s, throughput:     65.83 token/s
+Decode 1. Batch size: 1, latency: 0.00821 s, throughput:    121.87 token/s
+Decode 2. Batch size: 1, latency: 0.00722 s, throughput:    138.53 token/s
+Decode 3. Batch size: 1, latency: 0.00713 s, throughput:    140.16 token/s
+Decode 4. Batch size: 1, latency: 0.00724 s, throughput:    138.05 token/s
+Decode.  median latency: 0.00713 s, median throughput:    140.30 token/s
+Total. latency:  0.257 s, throughput:   2117.58 token/s
+Benchmark ...
+Prefill. latency: 0.01356 s, throughput:  37744.43 token/s
+Decode 0. Batch size: 1, latency: 0.00717 s, throughput:    139.49 token/s
+Decode 1. Batch size: 1, latency: 0.00709 s, throughput:    140.99 token/s
+Decode 2. Batch size: 1, latency: 0.00711 s, throughput:    140.70 token/s
+Decode 3. Batch size: 1, latency: 0.00704 s, throughput:    141.98 token/s
+Decode 4. Batch size: 1, latency: 0.00704 s, throughput:    142.13 token/s
+Decode.  median latency: 0.00707 s, median throughput:    141.48 token/s
+Total. latency:  0.459 s, throughput:   1254.40 token/s
+Prefill. latency: 0.08391 s, throughput:  48816.89 token/s
+Decode 0. Batch size: 8, latency: 0.00891 s, throughput:    898.28 token/s
+Decode 1. Batch size: 8, latency: 0.00748 s, throughput:   1068.84 token/s
+Decode 2. Batch size: 8, latency: 0.00746 s, throughput:   1072.75 token/s
+Decode 3. Batch size: 8, latency: 0.00753 s, throughput:   1061.93 token/s
+Decode 4. Batch size: 8, latency: 0.00751 s, throughput:   1065.29 token/s
+Decode.  median latency: 0.00750 s, median throughput:   1066.64 token/s
+Total. latency:  0.558 s, throughput:   8251.91 token/s
+Prefill. latency: 0.16707 s, throughput:  49033.72 token/s
+Decode 0. Batch size: 16, latency: 0.00778 s, throughput:   2056.77 token/s
+Decode 1. Batch size: 16, latency: 0.00751 s, throughput:   2129.24 token/s
+Decode 2. Batch size: 16, latency: 0.00755 s, throughput:   2118.86 token/s
+Decode 3. Batch size: 16, latency: 0.00749 s, throughput:   2135.31 token/s
+Decode 4. Batch size: 16, latency: 0.00754 s, throughput:   2122.20 token/s
+Decode.  median latency: 0.00750 s, median throughput:   2134.30 token/s
+Total. latency:  0.640 s, throughput:  14406.91 token/s
+Prefill. latency: 0.30334 s, throughput:  47259.76 token/s
+Decode 0. Batch size: 28, latency: 0.00829 s, throughput:   3376.22 token/s
+Decode 1. Batch size: 28, latency: 0.00781 s, throughput:   3582.94 token/s
+Decode 2. Batch size: 28, latency: 0.00782 s, throughput:   3580.76 token/s
+Decode 3. Batch size: 28, latency: 0.00784 s, throughput:   3571.54 token/s
+Decode 4. Batch size: 28, latency: 0.00783 s, throughput:   3573.71 token/s
+Decode.  median latency: 0.00784 s, median throughput:   3571.54 token/s
+Total. latency:  0.798 s, throughput:  20215.45 token/s
+Prefill. latency: 0.33837 s, throughput:  48420.01 token/s
+Decode 0. Batch size: 32, latency: 0.00853 s, throughput:   3750.09 token/s
+Decode 1. Batch size: 32, latency: 0.00794 s, throughput:   4028.08 token/s
+Decode 2. Batch size: 32, latency: 0.00787 s, throughput:   4065.14 token/s
+Decode 3. Batch size: 32, latency: 0.00790 s, throughput:   4052.91 token/s
+Decode 4. Batch size: 32, latency: 0.00788 s, throughput:   4063.30 token/s
+Decode.  median latency: 0.00793 s, median throughput:   4037.74 token/s
+Total. latency:  0.838 s, throughput:  21988.88 token/s

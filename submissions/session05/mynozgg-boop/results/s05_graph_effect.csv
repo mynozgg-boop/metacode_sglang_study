@@ -1,0 +1,11 @@
+input_len,output_len,batch_size,on_run,off_run,on_median_decode_latency_ms,off_median_decode_latency_ms,effect_off_over_on
+512,64,1,graph_on,graph_off,4.617,7.068,1.5309
+512,64,8,graph_on,graph_off,5.592,7.5,1.3412
+512,64,16,graph_on,graph_off,6.229,7.497,1.2036
+512,64,28,graph_on,graph_off,7.118,7.84,1.1014
+512,64,32,graph_on,graph_off,7.364,7.925,1.0762
+2048,64,1,graph_on_2k,graph_off_2k,4.752,7.536,1.5859
+2048,64,8,graph_on_2k,graph_off_2k,7.153,7.92,1.1072
+2048,64,16,graph_on_2k,graph_off_2k,9.269,9.777,1.0548
+2048,64,28,graph_on_2k,graph_off_2k,12.432,12.844,1.0331
+2048,64,32,graph_on_2k,graph_off_2k,13.35,13.845,1.0371
