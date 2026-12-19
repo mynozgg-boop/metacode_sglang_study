@@ -1,0 +1,5 @@
+run_name,weight_gb,kv_bytes_per_token,batch_size,input_len,output_len,prefill_latency_ms,prefill_tok_per_s,median_decode_latency_ms,median_decode_tok_per_s,est_step_gb,achieved_gbs,bw_util_pct,kv_share_pct
+base_20261215T095949Z,3.44,114688,8,512,64,83.73,48916.3,5.902,1355.5,3.939,667.4,66.2,12.7
+base_20261215T095949Z,3.44,114688,16,512,64,256.09,31988.7,6.514,2456.4,4.438,681.4,67.6,22.5
+base_20261215T095949Z,3.44,114688,28,512,64,304.92,47015.4,7.455,3755.7,5.187,695.7,69.0,33.7
+base_20261215T095949Z,3.44,114688,32,512,64,335.51,48833.2,7.671,4171.8,5.436,708.7,70.3,36.7
