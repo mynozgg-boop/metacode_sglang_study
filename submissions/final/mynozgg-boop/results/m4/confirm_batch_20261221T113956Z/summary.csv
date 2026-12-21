@@ -1,0 +1,5 @@
+profile,config,baseline,objective,objective_mean,delta_mean,ci95_low,ci95_high,seed_deltas,output_mismatch_count,output_comparisons,output_match_percent,status,violations
+standard,mine_cap28,baseline,output_tok_per_s,2782.635313558387,1454.1283194004886,1442.895914496062,1465.3607243049153,22:1452.22;33:1459.29;44:1450.87,83,288,71.18055555555556,pass,
+standard,baseline,baseline,output_tok_per_s,1328.5069941578988,0.0,0.0,0.0,22:0;33:0;44:0,0,288,100.0,pass,
+stress,mine_cap28,baseline,output_tok_per_s,2688.5464211299036,1384.3562541125361,1371.9679594680001,1396.7445487570722,22:1384.31;33:1389.37;44:1379.39,84,288,70.83333333333333,pass,
+stress,baseline,baseline,output_tok_per_s,1304.1901670173672,0.0,0.0,0.0,22:0;33:0;44:0,0,288,100.0,pass,

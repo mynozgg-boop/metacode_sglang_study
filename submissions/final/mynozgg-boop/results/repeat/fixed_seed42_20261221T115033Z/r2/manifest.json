@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "created_utc": "2026-12-21T11:52:36.935787+00:00",
+  "mode": "gpu",
+  "track": "batch",
+  "profiles": [
+    "standard",
+    "stress"
+  ],
+  "seeds": [
+    42
+  ],
+  "config_names": [
+    "mine_cap28",
+    "baseline"
+  ],
+  "settings": {
+    "mine_cap28": [
+      "--revision",
+      "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "--cuda-graph-max-bs-decode",
+      "32",
+      "--max-running-requests",
+      "28"
+    ],
+    "baseline": [
+      "--revision",
+      "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "--cuda-graph-max-bs-decode",
+      "32",
+      "--max-running-requests",
+      "8"
+    ]
+  },
+  "order": "grouped",
+  "python": "3.12.16",
+  "command": [
+    "run.py",
+    "batch",
+    "--config-file",
+    "submissions/final/mynozgg-boop/my_configs.json",
+    "--configs",
+    "mine_cap28,baseline",
+    "--profiles",
+    "standard,stress",
+    "--seeds",
+    "42",
+    "--order",
+    "grouped",
+    "--out",
+    "submissions/final/mynozgg-boop/results/repeat/fixed_seed42_20261221T115033Z/r2"
+  ],
+  "commit": "82e285e7761b5267ec2df91e77d13b6f567fb48a",
+  "gpu": [
+    "NVIDIA GeForce RTX 4090, 24564 MiB, 595.112.13"
+  ],
+  "model": "Qwen/Qwen3-1.7B",
+  "model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "cuda_visible_devices": null,
+  "sglang": "0.5.23",
+  "torch": "2.14.1+cu130"
+}

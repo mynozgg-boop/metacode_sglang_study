@@ -1,0 +1,14 @@
+Purpose: Session 6 fixed-workload repeatability.
+Seed: 42 (fixed)
+Profiles: standard, stress
+Configs: baseline, mine_cap28
+Repeats: 3
+Order: AB, BA, AB
+Deadline: 17 seconds
+Metrics: throughput, wall time, TTFT, HTTP E2E
+Analysis: mean, 95% CI, relative CI half-width,
+paired differences, workload hash verification.
+Server restart variation is included.
+Keep separate from M4 multi-seed results.
+2026-12-21T11:50:33+00:00
+82e285e7761b5267ec2df91e77d13b6f567fb48a
