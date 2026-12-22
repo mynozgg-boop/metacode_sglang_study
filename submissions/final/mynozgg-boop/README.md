@@ -65,7 +65,7 @@ Client concurrency 8에서 32로 증가할 때 처리량은 1346.03에서 3420.0
 
 Decode 처리량의 단순 모델은 `Batch / step 시간(초)`이다. Batch 8→28은 3.5배지만 step 시간은 5.902→7.455ms로 약 26.3% 증가했다. 따라서 처리량 비율은 `3.5 / 1.263 ≈ 2.77`이다. 선형 기대값 4744.15 tok/s 대비 실측 3755.65 tok/s는 약 20.8% 낮다.
 
-56토큰을 생성한다고 가정한 계산 예시(새로운 실험이 아님):
+전체 실행 요청에서 합산하여 56토큰을 생성한다고 가정한 계산 예시(요청당 56토큰이 아니며, Prefill 제외, 새로운 실험이 아님):
 
 | 조건 | Step 수 | Step 시간 | 합계 |
 |---|---:|---:|---:|
@@ -75,7 +75,19 @@ Decode 처리량의 단순 모델은 `Batch / step 시간(초)`이다. Batch 8�
 
 이 계산은 증가폭의 차이를 수학적으로 설명한다. step 시간이 증가한 물리적 원인을 측정한 것은 아니다.
 
-## 7. 고정 물결 모델의 완료 시간 예측
+## 7. Batch 8→16 Prefill 급증 분석
+
+![Prefill 급증](results/presentation/prefill_anomaly.png)
+
+![prefill_input_rate](results/presentation/prefill_input_rate.png)
+
+입력량은 4096→8192토큰으로 2배지만 Prefill은 83.735→256.091ms로 약 3.06배 증가했다. 일정 입력 처리율을 가정한 기대 시간은 167.470ms이며 실측은 약 88.621ms(52.9%) 더 길다. 입력 처리율은 약 48,916→31,989 tok/s로 감소했다. 원인은 현재 데이터만으로 확정할 수 없다. 이번에는 별도의 one_batch 반복 검증을 수행하지 않았다.
+
+**추가 고찰 — CUDA Graph 영향 가능성**
+
+이전 과제에서 살펴본 CUDA Graph의 실행 오버헤드 감소 효과를 고려하면, Batch 크기에 따른 Prefill CUDA Graph 적용 조건이나 Chunked Prefill의 실행 방식 차이가 영향을 주었을 가능성이 있다. 다만 Batch 28과 32에서는 입력 처리율이 다시 회복되므로 CUDA Graph의 영향만으로 Batch 16의 처리율 저하를 설명하기는 어렵다. M1은 성능 예측을 위한 사전 측정이며, 동일 조건의 반복 측정 및 CUDA Graph 활성화·비활성화 비교를 수행하지 않았다. 따라서 이는 검증된 원인이 아닌 추가 검증이 필요한 가설이다.
+
+## 8. 고정 물결 모델의 완료 시간 예측
 
 한 물결이 모두 완료된 후 다음 물결을 시작한다고 가정한다. 첫 토큰은 Prefill에서 생성된다고 보고 Standard의 물결 시간은 `P(B) + 127 × D(B)`로 계산한다. cap8은 12물결, cap28은 28개씩 3물결과 마지막 12개 물결이다. Batch12의 P와 D는 Batch8과 16 사이 선형 보간값을 사용한다.
 
@@ -90,7 +102,7 @@ Decode 처리량의 단순 모델은 `Batch / step 시간(초)`이다. Batch 8�
 
 cap28의 Standard 예상 처리량은 약 2607 tok/s이며 모델상 baseline 대비 약 112% 증가다. 이는 실제 baseline 대비 개선율이 아니다. 모델은 HTTP 비용, Continuous Batching, 실행 요청 감소 및 KV 길이에 따른 step 시간 변화를 반영하지 않는다. cap28 Stress 최악 예측은 M1의 산술 오류를 정정한 값이며 원래 커밋 `3a215f4`는 보존했다.
 
-## 8. Stress 배치 구성에 따른 차이
+## 9. Stress 배치 구성에 따른 차이
 
 긴 요청이 포함된 물결은 256 decode step을 추가한다고 가정한다. 왼쪽은 긴 요청을 모은 가상의 배치, 오른쪽은 실제 요청 순서대로 매 네 번째 요청이 긴 경우의 고정 물결 구성이다. 파란색은 짧은 요청, 주황색은 긴 요청이다. 그림은 요청 수 구성이지 시간 축이 아니다.
 
@@ -106,7 +118,7 @@ cap28의 Standard 예상 처리량은 약 2607 tok/s이며 모델상 baseline �
 
 최선·최악은 이 고정 물결 모델의 순서별 예측이며 실제 서버 완료 시간의 상·하한은 아니다.
 
-## 9. M2 baseline 예측과 실측 비교
+## 10. M2 baseline 예측과 실측 비교
 
 Seed 11, run_id `baseline_batch_20261215T103942Z`.
 
@@ -121,7 +133,7 @@ Seed 11, run_id `baseline_batch_20261215T103942Z`.
 
 Standard는 예측 10.00초보다 약 19% 느렸고, Stress는 고정 물결 최선 예측 14.53초보다 약 3% 빨랐다. 최악 예측 28.13초보다 약 49.9% 빨랐다. Stress는 출력량이 50% 늘었지만 wall time은 약 18.5% 증가했으므로 전체 출력 처리량은 약 26.6% 증가했다. 이 차이를 Continuous Batching 등의 실제 로그와 함께 검토한다.
 
-## 10. Deadline 설정 과정
+## 11. Deadline 설정 과정
 
 Baseline 중 느린 Stress의 wall time에 20% 여유를 적용했다. `14.096354 × 1.2 ≈ 16.916초`를 초 단위로 올림하여 **17초**로 확정했다.
 
@@ -129,7 +141,7 @@ Baseline 중 느린 Stress의 wall time에 20% 여유를 적용했다. `14.09635
 
 Standard 여유 약 5.101초, Stress 여유 약 2.904초다. 20%는 M2에서 정한 여유율이며 반복 실험으로 추정한 통계적 값이 아니다. 후보 실행 전 커밋 `364e405`에서 확정했으며 이후 변경하지 않는다. 두 profile 및 모든 확인 seed에 동일하게 적용한다.
 
-## 11. Continuous Batching과 Running limit의 로그 근거
+## 12. Continuous Batching과 Running limit의 로그 근거
 
 | 관측 항목 | Standard | Stress |
 |---|---:|---:|
@@ -155,7 +167,7 @@ Stress 실제 로그:
 
 기존 3개 요청이 실행 중일 때 신규 4개를 Prefill하고 이후 7개를 실행한다. 기존 물결 전체의 완료를 기다리지 않는 동작의 근거다. 이 동작이 예측 차이를 설명할 수 있지만 개선 시간을 별도로 측정하지는 않았다.
 
-## 12. 요청별 평균 시간
+## 13. 요청별 평균 시간
 
 ![평균 시간 구성](results/presentation/mean_request_time.png)
 
@@ -172,7 +184,7 @@ Stress 실제 로그:
 
 TTFT는 HTTP 요청 시작부터 첫 토큰 수신까지이며 서버 대기를 포함한다. 순수 Prefill 시간이 아니다. HTTP E2E는 응답 완료까지, Job finish는 전체 실험 시작부터 개별 요청 완료까지다. 첫 토큰 이후 시간은 E2E−TTFT로 계산한다. 평균 Job finish는 전체 실험의 wall time과 다르며 동시 요청의 시간을 합산해 wall time을 계산할 수 없다.
 
-## 13. Tail Effect
+## 14. Tail Effect
 
 ![마지막 다섯 요청 완료](results/presentation/tail_completions.png)
 
@@ -184,7 +196,7 @@ Stress의 직전 완료 요청(idx94, 128토큰)은 13.543140초, 마지막 요�
 
 Queue가 비고 실행 요청이 1개로 감소한 상태가 관측된다. 마지막 완료 간격은 Client 관측값이며 순수 GPU 단독 연산 시간은 아니다.
 
-## 14. Standard 완료 시간 오차 분석
+## 15. Standard 완료 시간 오차 분석
 
 고정 물결 모델의 Prefill 합계는 약 1.005초, Decode 합계는 약 8.995초다. 실제 wall time은 11.899초로 약 1.899초 차이가 난다. 모델의 Prefill 12물결과 달리 실제 신규 요청 구성은 1개, 7개, 이후 8개씩 11회(총 13회)였다.
 
@@ -198,18 +210,6 @@ Standard의 Decode 로그 12~17번째 샘플에서 처리량이 감소했다. �
 ```
 
 추가 로그에서 HTTP 200 OK 외에 원인을 특정할 메시지를 발견하지 못했다. 보고 처리율은 순수 커널 처리율과 구분하며, 로그의 초 단위 시각과 샘플 순서만으로 정확한 시간 분해는 불가능하다. 1.899초 전체를 오버헤드라고 단정하지 않는다.
-
-## 15. 동일 Seed 반복 실험 계획과 실제 수행
-
-기존 seed11 baseline 추가 5회 계획 대신 강의 6의 동일 workload 3회 반복을 적용했다. seed42, standard/stress, baseline/cap28을 각 3회 측정했다. 실행 순서는 AB, BA, AB이며 서버 재시작 변동도 포함한다. Deadline은 17초로 유지했다.
-
-## 16. Batch 8→16 Prefill 급증 분석
-
-![Prefill 급증](results/presentation/prefill_anomaly.png)
-
-![prefill_input_rate](results/presentation/prefill_input_rate.png)
-
-입력량은 4096→8192토큰으로 2배지만 Prefill은 83.735→256.091ms로 약 3.06배 증가했다. 일정 입력 처리율을 가정한 기대 시간은 167.470ms이며 실측은 약 88.621ms(52.9%) 더 길다. 입력 처리율은 약 48,916→31,989 tok/s로 감소했다. 원인은 현재 데이터만으로 확정할 수 없다. 이번에는 별도의 one_batch 반복 검증을 수행하지 않았다.
 
 ## 기존 Trace 자료
 
@@ -242,7 +242,7 @@ python submissions/final/mynozgg-boop/presentation_analysis.py
 
 S02 그래프는 milestones에 기록된 실측값을 사용하고, M1 및 M2 그래프는 보존된 원본 JSONL, JSON 및 서버 로그를 읽어 생성한다. Trace는 요청 및 Scheduler 로그 분석이며 CUDA 커널 프로파일링 결과가 아니다.
 
-## 17. M3 후보 탐색
+## 16. M3 후보 탐색
 
 목적: 동일 seed11에서 running limit만 변경하여 처리량과 지연의 관계를 탐색한다. CUDA Graph 상한 설정은 32로 유지했으나 실제 capture batch 목록은 running limit에 따라 달라질 수 있다.
 
@@ -260,13 +260,13 @@ S02 그래프는 milestones에 기록된 실측값을 사용하고, M1 및 M2 �
 
 Cap32의 처리량이 가장 높다. Stress에서 cap28→32는 처리량 +8.1%, E2E p95 +5.5%다. cap28은 사전 등록 후보이며 cap32보다 항상 우수하다는 주장은 하지 않는다. M3는 각 조건 1회이므로 차이의 반복성은 미검증이다.
 
-## 18. 예측 검증
+## 17. 예측 검증
 
 ![Prediction](results/final_analysis/prediction.png)
 
 Standard M1 대비 M3 오차(실측-예측)/예측은 cap8/16/28/32 순서로 약 -6.7/-11.8/-6.1/-1.3%다. M2에서 관측한 +19%를 일괄 적용한 모델은 오히려 이번 실측과 멀어졌다. 단일 baseline 오차의 일반화는 적절하지 않을 수 있다.
 
-## 19. M4 확인 실험
+## 18. M4 확인 실험
 
 목적: 새로운 seed22,33,44에서 사전 후보의 개선 방향을 확인한다. profile별 같은 seed를 짝지어 비교한다.
 
@@ -279,7 +279,11 @@ Standard M1 대비 M3 오차(실측-예측)/예측은 cap8/16/28/32 순서로 �
 
 12회 모두 96/96 완료 및 17초 통과. 다른 입력에서도 개선 방향을 확인했으나 세 seed 및 동일 GPU에 한정된다.
 
-## 20. 반복 통계
+## 19. 동일 Seed 반복 실험 및 통계
+
+M4는 서로 다른 seed에서 개선 방향을 확인하는 실험이다. 동일 Seed 반복 실험은 입력 차이를 통제하고 실행 변동성을 확인하기 위해 별도로 수행했다.
+
+기존 seed11 baseline 추가 5회 계획 대신 강의 6의 동일 workload 3회 반복을 적용했다. seed42, standard/stress, baseline/cap28을 각 3회 측정했다. 실행 순서는 AB, BA, AB이며 서버 재시작 변동도 포함한다. Deadline은 17초로 유지했다.
 
 | 용어 | 의미 |
 |---|---|
@@ -303,7 +307,7 @@ Standard M1 대비 M3 오차(실측-예측)/예측은 cap8/16/28/32 순서로 �
 
 공식 repeat_stats.py와 동일한 표본 표준편차 및 t=4.303(n=3)을 사용한다. profile별 분석, 동일 seed 반복은 repeat 번호로 구분한다. Stress baseline 처리량 CI 반폭 비율 5.3%, cap28 0.2%이나 E2E p95는 각각 0.2%, 5.4%다. 모든 지표의 안정성이 개선된 것은 아니다. 세 반복의 t 구간은 독립성 등의 가정에 의존하며 다른 환경까지 보장하지 않는다.
 
-## 21. TTFT와 ITL trade-off
+## 20. TTFT와 ITL trade-off
 
 | Profile | TTFT p99 baseline→cap28(ms) | ITL p99 baseline→cap28(ms) |
 |---|---|---|
@@ -315,7 +319,7 @@ Standard M1 대비 M3 오차(실측-예측)/예측은 cap8/16/28/32 순서로 �
 
 각 실행에서 선형 보간 p99를 계산한 후 세 실행의 평균을 표시했다. ITL은 실행 내 전체 저장된 ITL 샘플을 모아 계산한다. TTFT 감소와 ITL 상위 지연 증가가 동시에 관측된다. M1 step 시간 증가와 방향은 일치하지만 ITL은 순수 GPU step 시간이 아니다.
 
-## 22. Stress baseline 변동
+## 21. Stress baseline 변동
 
 | 반복 | Wall(s) | 마지막 두 요청 간격(s) | running=1 로그 수 |
 |---|---:|---:|---:|
@@ -328,7 +332,7 @@ Standard M1 대비 M3 오차(실측-예측)/예측은 cap8/16/28/32 순서로 �
 
 r2는 r1보다 wall이 약 0.531초 길고 마지막 완료 간격이 약 0.556초 더 길다. 마지막 요청은 모두 idx92(384토큰)이다. 재현 실험 seed22/33에서도 마지막 완료 간격 0.557/1.109초 및 running=1 로그 3/6개가 관측됐다. tail 구간이 변동과 함께 나타났지만 요청 배치가 달라진 근본 원인이나 정확한 GPU 시간 기여는 확정하지 않는다.
 
-## 23. 출력 불일치
+## 22. 출력 불일치
 
 | 실험 | Standard 불일치 | Stress 불일치 |
 |---|---:|---:|
@@ -340,7 +344,7 @@ r2는 r1보다 wall이 약 0.531초 길고 마지막 완료 간격이 약 0.556�
 
 전체 후보 비교에서 607건의 불일치가 기록되었으며 해당 비교의 생성 텍스트도 서로 달랐다. M4 stress 짧은 요청 58/216, 긴 요청 26/72 불일치; 동일 seed stress는 66/216, 10/72로 길이에 따른 방향이 일관되지 않는다. 동일한 입력과 출력 토큰 수를 유지했으며 모든 요청이 정상 완료됐다. 일부 요청에서 생성 결과의 차이가 관측됐다. 출력 불일치는 생성된 텍스트가 서로 다르다는 의미이며, 그 자체로 품질 저하를 의미하지는 않는다. 불일치 요청 번호와 생성 텍스트는 [output_mismatches.csv](results/final_analysis/output_mismatches.csv)에 보존했다.
 
-## 24. Clean reproduction
+## 23. Clean reproduction
 
 | Profile | Baseline M4→Clean | Cap28 M4→Clean |
 |---|---|---|
@@ -351,11 +355,11 @@ r2는 r1보다 wall이 약 0.531초 길고 마지막 완료 간격이 약 0.556�
 
 새 clone에서 run.sh로 재실행했다. cap28 평균 처리량 변화는 standard -0.024%, stress -0.017%다. 동일 GPU와 모델 캐시를 사용했으므로 독립 하드웨어 재현은 아니다.
 
-## 25. 최종 결론 및 한계
+## 24. 최종 결론 및 한계
 
 M3 이후 44회, 4224개 요청 완료, 44회 deadline 통과. M4 기준 cap28은 baseline 대비 처리량 약 2.06~2.09배이며 TTFT 및 전체 완료 시간을 줄였다. 그러나 ITL 상위 지연 증가와 출력 불일치가 존재한다. cap32는 탐색에서 최고 처리량을 기록했으며 cap28의 전역 최적성은 주장하지 않는다. GPU 비용은 실제 청구 확인 후 기록한다(현재 추정 누적 약 $1.44, 예산 $4).
 
-## 26. 추가 분석 재현
+## 25. 추가 분석 재현
 
 ```bash
 python submissions/final/mynozgg-boop/collect_final_analysis.py
