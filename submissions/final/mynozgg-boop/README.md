@@ -6,6 +6,20 @@ RTX 4090에서 Qwen3-1.7B의 Batch 처리량(output tokens/s)을 높이는 것�
 
 **진행 상태:** M1~M4, 동일 seed 반복 및 clean reproduction 완료. 실험 및 보고서 내용 검토를 완료했다. 사전 기록은 [milestones.md](milestones.md)에 보존한다.
 
+### Batch의 기본 개념
+
+Batch는 여러 요청을 묶어 함께 처리하는 단위이며, Batch size는 해당 Batch에 포함된 요청 수다. 일반적인 Decode step에서는 실행 중인 요청마다 다음 토큰 하나를 생성한다. 예를 들어 Batch 1은 한 step에 총 1토큰, Batch 8은 총 8토큰을 생성한다. 여러 요청을 함께 연산하면 GPU 자원을 효율적으로 활용할 수 있지만, Batch가 커지면 step 시간도 증가할 수 있으므로 처리량이 반드시 선형적으로 증가하지는 않는다.
+
+![Batch 개념도](results/presentation/intro_batch_concept.png)
+
+### cap8, cap16, cap28, cap32의 의미
+
+이 보고서에서 cap은 서버의 `max-running-requests` 설정값을 의미한다. cap8, cap16, cap28, cap32는 각각 동시에 최대 8개, 16개, 28개, 32개의 요청을 실행할 수 있다는 뜻이다. cap8은 baseline, cap28은 사전 등록한 독립 후보이며, cap16과 cap32는 M3에서 비교하는 탐색 조건이다.
+
+![Running limit별 최대 실행 가능 슬롯](results/presentation/intro_cap_slots.png)
+
+cap은 실제 Batch size가 아니라 실행 요청 수의 상한이다. M1에서는 고정된 Batch size별 성능을 측정하고, M2 이후 실제 Workload 실험에서는 Running limit을 설정한다. Continuous Batching에서는 요청 완료 및 신규 요청 유입에 따라 실제 Running 수가 달라질 수 있다.
+
 ## 2. Workload 구성
 
 | 항목 | Standard | Stress |
@@ -18,7 +32,11 @@ RTX 4090에서 Qwen3-1.7B의 Batch 처리량(output tokens/s)을 높이는 것�
 | 총 입력 토큰 | 49,152 | 49,152 |
 | 총 출력 토큰 | 12,288 | 18,432 |
 
-Stress는 요청 순서상 매 네 번째 요청(idx 0, 4, 8, ...)의 출력 길이를 384로 설정한다. 입력은 같지만 출력량은 50% 증가한다.
+Workload는 실험에서 처리할 전체 요청의 구성이다. 두 조건 모두 96개 요청과 요청당 512개 입력 토큰을 사용한다. Standard는 모든 요청의 출력 길이를 128토큰으로 설정한다. Stress는 요청 순서상 4개마다 첫 요청(idx 0, 4, 8, ...)의 출력 길이를 384토큰으로 설정하고 나머지는 128토큰으로 유지한다.
+
+![Standard와 Stress 요청 순서 예시](results/presentation/intro_workload_pattern.png)
+
+위 그림은 처음 8개 요청의 출력 길이 예시이며 실제 실행 Batch의 구성을 나타내지는 않는다. Standard의 총 출력량은 `96 × 128 = 12,288`토큰, Stress는 `72 × 128 + 24 × 384 = 18,432`토큰이다. 입력량은 동일하지만 출력량은 50% 증가한다. 출력 길이가 다른 요청이 섞일 때 Batch 처리 효율과 전체 완료 시간이 어떻게 달라지는지 비교하기 위한 구성이다.
 
 ![Workload 구성](results/presentation/workload_grid.png)
 
@@ -28,7 +46,7 @@ Stress는 요청 순서상 매 네 번째 요청(idx 0, 4, 8, ...)의 출력 길
 
 ## 3. Client concurrency와 Running limit
 
-Client worker 32개는 동시에 HTTP 요청을 보낼 수 있는 최대 수이고, Running limit은 서버에서 동시에 실행할 수 있는 요청 수다. cap8에서 32개 요청이 서버에 도착하고 실행 슬롯이 모두 찼다고 가정하면 Running 8개, 서버 Queue 24개, 아직 Client에서 대기하는 요청 64개로 설명할 수 있다.
+Client worker 32개는 동시에 HTTP 요청을 보낼 수 있는 최대 수이고, Running limit은 서버에서 동시에 실행할 수 있는 요청 수의 상한이다. cap8에서 32개 요청이 서버에 도착하고 실행 슬롯이 모두 찼다고 가정하면 Running 8개, 서버 Queue 24개, 아직 Client에서 대기하는 요청 64개로 설명할 수 있다.
 
 ![초기 슬롯 구성 개념도](results/presentation/running_limit.png)
 
